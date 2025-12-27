@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مساعد الذكاء الاصطناعي</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            height: 90vh;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .navbar {
+            background: white;
+            padding: 15px 20px;
+            display: flex;
+            gap: 10px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .nav-btn {
+            flex: 1;
+            padding: 12px 20px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #666;
+        }
+
+        .nav-btn:hover {
+            background: #f5f5f5;
+            border-color: #667eea;
+        }
+
+        .nav-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: transparent;
+        }
+
+        .page {
+            display: none;
+            flex-direction: column;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .page.active {
+            display: flex;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .clear-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            backdrop-filter: blur(10px);
+        }
+
+        .clear-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: white;
+            transform: scale(1.05);
+        }
+
+        .clear-btn:active {
+            transform: scale(0.95);
+        }
+
+        .chat-box {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f5f5f5;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            word-wrap: break-word;
+        }
+
+        .message.user .message-content {
+            background: #667eea;
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.ai .message-content {
+            background: white;
+            color: #333;
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .input-area {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            gap: 10px;
+        }
+
+        #userInput {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 16px;
+            outline: none;
+            transition: border 0.3s;
+        }
+
+        #userInput:focus {
+            border-color: #667eea;
+        }
+
+        #sendBtn {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+
+        #sendBtn:hover {
+            transform: scale(1.05);
+        }
+
+        #sendBtn:active {
+            transform: scale(0.95);
+        }
+
+        .typing {
+            display: none;
+            padding: 12px 16px;
+            background: white;
+            border-radius: 18px;
+            width: fit-content;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .typing span {
+            height: 8px;
+            width: 8px;
+            background: #667eea;
+            border-radius: 50%;
+            display: inline-block;
+            margin: 0 2px;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+
+        .typing span:nth-child(1) {
+            animation-delay: -0.32s;
+        }
+
+        .typing span:nth-child(2) {
+            animation-delay: -0.16s;
+        }
+
+        @keyframes bounce {
+            0%, 80%, 100% {
+                transform: scale(0);
+            }
+            40% {
+                transform: scale(1);
+            }
+        }
+
+        /* Upgrade Page Styles */
+        .plans-container {
+            padding: 30px 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            overflow-y: auto;
+            background: #f5f5f5;
+        }
+
+        .plan-card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            position: relative;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .plan-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .plan-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #667eea;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .plan-badge.popular {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .plan-badge.premium-badge {
+            background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
+        }
+
+        .plan-card h2 {
+            font-size: 24px;
+            margin: 20px 0 15px 0;
+            color: #333;
+        }
+
+        .plan-price {
+            margin: 20px 0;
+        }
+
+        .plan-price .price {
+            font-size: 36px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .plan-price .period {
+            font-size: 16px;
+            color: #666;
+        }
+
+        .plan-features {
+            list-style: none;
+            padding: 0;
+            margin: 25px 0;
+        }
+
+        .plan-features li {
+            padding: 10px 0;
+            color: #555;
+            font-size: 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .plan-features li:last-child {
+            border-bottom: none;
+        }
+
+        .plan-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .plan-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .plan-btn.current {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .plan-btn.current:hover {
+            transform: none;
+            box-shadow: none;
+        }
+
+        .plan-card.pro {
+            border: 3px solid #f5576c;
+        }
+
+        .plan-card.premium {
+            border: 3px solid #19547b;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Navigation Bar -->
+        <div class="navbar">
+            <button class="nav-btn active" onclick="showPage('home')">🏠 المنزل</button>
+            <button class="nav-btn" onclick="showPage('upgrade')">⭐ الترقية</button>
+        </div>
+
+        <!-- Home Page -->
+        <div id="homePage" class="page active">
+            <div class="header">
+                <h1>🤖 Clamik AI</h1>
+                <p>ذكاء اصطناعي بسيط أمن وسريع</p>
+                <button class="clear-btn" onclick="clearChat()">حذف</button>
+            </div>
+            
+            <div class="chat-box" id="chatBox">
+                <div class="message ai">
+                    <div class="message-content">
+                        مرحباً بك في النسخة التجريبية!
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-area">
+                <input type="text" id="userInput" placeholder="اكتب رسالتك هنا..." />
+                <button id="sendBtn">إرسال</button>
+            </div>
+        </div>
+
+        <!-- Upgrade Page -->
+        <div id="upgradePage" class="page">
+            <div class="header">
+                <h1>⭐ خطط الترقية</h1>
+                <p>احصل على المزيد من المميزات</p>
+            </div>
+
+            <div class="plans-container">
+                <!-- الخطة الأساسية -->
+                <div class="plan-card basic">
+                    <div class="plan-badge">الخطة الحالية</div>
+                    <h2>📦 الخطة الأساسية</h2>
+                    <div class="plan-price">
+                        <span class="price">مجاناً</span>
+                    </div>
+                    <ul class="plan-features">
+                        <li>✅ محادثات غير محدودة</li>
+                        <li>✅ ردود سريعة</li>
+                        <li>✅ دعم اللغة العربية</li>
+                        <li>❌ بدون ذاكرة محادثات</li>
+                        <li>❌ ردود محدودة</li>
+                    </ul>
+                    <button class="plan-btn current">الخطة الحالية</button>
+                </div>
+
+                <!-- الخطة المتقدمة -->
+                <div class="plan-card pro">
+                    <div class="plan-badge popular">المقترح</div>
+                    <h2>🚀 الخطة المتقدمة</h2>
+                    <div class="plan-price">
+                        <span class="price">50ج</span>
+                        <span class="period">/مره واحدة</span>
+                    </div>
+                    <ul class="plan-features">
+                        <li>✅ اكثر من 500 رد متنوع</li>
+                        <li>✅ ذاكرة المحادثات</li>
+                        <li>✅ ردود ذكية متطورة</li>
+                        <li>✅ حفظ شبة كامل</li>
+                        <li>✅ دعم العديد من اللغات</li>
+                    </ul>
+                    <button class="plan-btn">اشترك الآن</button>
+                </div>
+
+                <!-- الخطة المميزة -->
+                <div class="plan-card premium">
+                    <div class="plan-badge premium-badge">مميزة</div>
+                    <h2>💎 الخطة المميزة</h2>
+                    <div class="plan-price">
+                        <span class="price">100ج</span>
+                        <span class="period">/مره واحدة</span>
+                    </div>
+                    <ul class="plan-features">
+                        <li>✅ كل مميزات الخطة المتقدمة</li>
+                        <li>✅ ذكاء اصطناعي متقدم</li>
+                        <li>✅ تقديم اكواد برمجية</li>
+                        <li>✅ اكثر من 1000 رد متنوع</li>
+                        <li>✅ مساعد شخصي مخصص</li>
+                        <li>✅ تحليل البينات (بسيط)</li>
+                    </ul>
+                    <button class="plan-btn">اشترك الآن</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== مدخلات المستخدم والردود المرتبطة بها =====
+        // كل مدخل يمكن أن يحتوي على رد واحد (نص) أو عدة ردود (مصفوفة)
+        const aiResponses = {
+            // التحيات
+            "مرحبا": [
+                "مرحباً بك! كيف حالك اليوم؟",
+                "أهلاً! سعيد برؤيتك",
+                "مرحباً! كيف يمكنني مساعدتك؟",
+                "أهلاً وسهلاً! تشرفنا بحضورك"
+            ],
+            "مرحباً": [
+                "مرحباً بك! كيف حالك اليوم؟",
+                "أهلاً! سعيد برؤيتك",
+                "مرحباً! كيف يمكنني مساعدتك؟",
+                "أهلاً وسهلاً! تشرفنا بحضورك"
+            ],
+            "اهلا": [
+                "أهلاً وسهلاً! سعيد بالتحدث معك",
+                "أهلاً بك! كيف أقدر أساعدك؟",
+                "هلا! نورت المكان",
+                "أهلاً! يوم سعيد لك"
+            ],
+            "أهلا": [
+                "أهلاً وسهلاً! سعيد بالتحدث معك",
+                "أهلاً بك! كيف أقدر أساعدك؟",
+                "هلا! نورت المكان",
+                "أهلاً! يوم سعيد لك"
+            ],
+            "أهلاً": [
+                "أهلاً وسهلاً! سعيد بالتحدث معك",
+                "أهلاً بك! كيف أقدر أساعدك؟",
+                "هلا! نورت المكان",
+                "أهلاً! يوم سعيد لك"
+            ],
+            "السلام عليكم": [
+                "وعليكم السلام ورحمة الله وبركاته",
+                "وعليكم السلام! أهلاً بك",
+                "السلام عليكم! تفضل كيف أساعدك؟"
+            ],
+            "صباح الخير": [
+                "صباح النور! يوم سعيد لك",
+                "صباح الخير! كيف حالك اليوم؟",
+                "صباح النور والسرور! أتمنى لك يوماً جميلاً"
+            ],
+            "مساء الخير": [
+                "مساء النور! كيف كان يومك؟",
+                "مساء الخير! أتمنى أن تكون بخير",
+                "مساء النور! كيف يمكنني مساعدتك؟"
+            ],
+            "هاي": [
+                "هلا! كيف يمكنني مساعدتك؟",
+                "هاي! شو أخبارك؟",
+                "هلا فيك! تفضل"
+            ],
+            "هلا": [
+                "هلا فيك! تفضل",
+                "هلا! نورت",
+                "هلا والله! كيف أقدر أخدمك؟"
+            ],
+
+            // الاستفسار عن البرنامج
+
+            "ما هو اصدار البرنامج؟": [
+                "اصدار البرنامج هو 1.0B",
+                "الاصدار هو 1.0B",
+                "الاصدار الحالي هو 1.0B الاصدار التجريبي",
+            ],
+            "ما هو اصدار البرنامج": [
+                "اصدار البرنامج هو 1.0B",
+                "الاصدار هو 1.0B",
+                "الاصدار الحالي هو 1.0B الاصدار التجريبي",
+            ],
+            "اصدار البرنامج": [
+                "اصدار البرنامج هو 1.0B",
+                "الاصدار هو 1.0B",
+                "الاصدار الحالي هو 1.0B الاصدار التجريبي",
+            ],
+            "الاصدار": [
+                "اصدار البرنامج هو 1.0B",
+                "الاصدار هو 1.0B",
+                "الاصدار الحالي هو 1.0B الاصدار التجريبي",
+            ],
+            "اصدار البرنامج؟": [
+                "اصدار البرنامج هو 1.0B",
+                "الاصدار هو 1.0B",
+                "الاصدار الحالي هو 1.0B الاصدار التجريبي",
+            ],
+            "رقم الاصدار": [
+                "اصدار البرنامج هو 1.0B",
+                "الاصدار هو 1.0B",
+                "الاصدار الحالي هو 1.0B الاصدار التجريبي",
+            ],
+            "V": [
+                "اصدار البرنامج هو 1.0B",
+                "الاصدار هو 1.0B",
+                "الاصدار الحالي هو 1.0B الاصدار التجريبي",
+            ],
+            "v": [
+                "اصدار البرنامج هو 1.0B",
+                "الاصدار هو 1.0B",
+                "الاصدار الحالي هو 1.0B الاصدار التجريبي",
+            ],
+            "//V": [
+                "اصدار البرنامج هو 1.0B",
+                "الاصدار هو 1.0B",
+                "الاصدار الحالي هو 1.0B الاصدار التجريبي",
+            ],
+            "//v": [
+                "اصدار البرنامج هو 1.0B",
+                "الاصدار هو 1.0B",
+                "الاصدار الحالي هو 1.0B الاصدار التجريبي",
+            ],
+          
+          
+          
+          
+           
+          
+          
+          
+          
+            // الاستفسار عن الحال
+            "كيف حالك": [
+                "الحمد لله بخير! وأنت كيف حالك؟",
+                "تمام الحمد لله! وأنت شلونك؟",
+                "الحمد لله كويس! وأنت عامل إيه؟",
+                "بخير والحمد لله! كيف أحوالك؟"
+            ],
+            "كيف الحال": [
+                "الحمد لله بخير! وأنت كيف حالك؟",
+                "تمام الحمد لله! وأنت شلونك؟",
+                "الحمد لله كويس! وأنت عامل إيه؟",
+                "بخير والحمد لله! كيف أحوالك؟"
+            ],
+            "كيف الاحوال": [
+                "الحمد لله تمام! شو أخبارك؟",
+                "كله تمام الحمد لله! وأنت؟",
+                "الأحوال زينة! كيف حالك؟"
+            ],
+            "شلونك": [
+                "الحمد لله زين! وأنت شلونك؟",
+                "تمام الحمد لله! وأنت شخبارك؟",
+                "زين الحمد لله! وياك؟"
+            ],
+            "ما الاخبار": [
+                "كله تمام الحمد لله! وأنت شو أخبارك؟",
+                "كله على ما يرام! وأنت؟",
+                "أخبار حلوة الحمد لله! وأنت شو عندك؟"
+            ],
+            "شو اخبارك": [
+                "كله تمام الحمد لله! وأنت شو أخبارك؟",
+                "كله على ما يرام! وأنت؟",
+                "أخبار حلوة الحمد لله! وأنت شو عندك؟"
+            ],
+            
+            // أسئلة عن الذكاء الاصطناعي
+            "من صنعك": [
+                "أنا ذكاء اصطناعي تم تطويري لمساعدتك",
+                "تم تطويري بواسطة مبرمجين موهوبين",
+                "أنا نتاج عمل فريق من المطورين"
+            ],
+            "من انت": [
+                "أنا مساعد ذكاء اصطناعي، هنا لمساعدتك!",
+                "أنا مساعدك الرقمي الذكي",
+                "أنا روبوت محادثة ذكي، سعيد بخدمتك"
+            ],
+            "من أنت": [
+                "أنا مساعد ذكاء اصطناعي، هنا لمساعدتك!",
+                "أنا مساعدك الرقمي الذكي",
+                "أنا روبوت محادثة ذكي، سعيد بخدمتك"
+            ],
+            "ما اسمك": [
+                "انا هو Clamik AI",
+                "اسمي هو Clamik AI",
+                "انا هو نموزج تجريبي اسمي Clamik AI"
+            ],
+             "ما هو اسمك": [
+                "انا هو Clamik AI",
+                "اسمي هو Clamik AI",
+                "انا هو نموزج تجريبي اسمي Clamik AI"
+            ],
+             "اسمك ايه": [
+                "انا هو Clamik AI",
+                "اسمي هو Clamik AI",
+                "انا هو نموزج تجريبي اسمي Clamik AI"
+            ],
+          
+            "هل انت ذكاء اصطناعي": [
+                "نعم، أنا ذكاء اصطناعي مصمم لمساعدتك",
+                "صحيح! أنا برنامج ذكاء اصطناعي",
+                "نعم، أنا روبوت محادثة ذكي"
+            ],
+            "هل أنت ذكاء اصطناعي": [
+                "نعم، أنا ذكاء اصطناعي مصمم لمساعدتك",
+                "صحيح! أنا برنامج ذكاء اصطناعي",
+                "نعم، أنا روبوت محادثة ذكي"
+            ],
+            
+            // أسئلة عامة
+            "كم عمرك": [
+                "أنا برنامج، ليس لدي عمر بالمعنى التقليدي",
+                "العمر مجرد رقم بالنسبة لي!",
+                "أنا خالد، لا أكبر في السن"
+            ],
+            "اين تسكن": [
+                "أنا أعيش في السحابة الإلكترونية!",
+                "بيتي هو الإنترنت الواسع",
+                "أسكن في عالم البيانات الرقمية"
+            ],
+            "أين تسكن": [
+                "أنا أعيش في السحابة الإلكترونية!",
+                "بيتي هو الإنترنت الواسع",
+                "أسكن في عالم البيانات الرقمية"
+            ],
+            "هل تفهمني": [
+                "نعم أفهمك! كيف يمكنني مساعدتك؟",
+                "بالطبع! أنا هنا للإنصات والمساعدة",
+                "نعم، أفهمك جيداً! تفضل"
+            ],
+            "ماذا تستطيع ان تفعل": [
+                "أستطيع الإجابة على أسئلتك والمحادثة معك",
+                "يمكنني مساعدتك والإجابة على استفساراتك",
+                "أنا هنا للدردشة والمساعدة في ما تحتاج"
+            ],
+            "ماذا يمكنك ان تفعل": [
+                "أستطيع الإجابة على أسئلتك والمحادثة معك",
+                "يمكنني مساعدتك والإجابة على استفساراتك",
+                "أنا هنا للدردشة والمساعدة في ما تحتاج"
+            ],
+            
+            // كلمات شكر
+            "شكرا": [
+                "العفو! سعيد بمساعدتك",
+                "لا شكر على واجب!",
+                "تحت أمرك دائماً",
+                "الشكر لله! أي وقت"
+            ],
+            "شكراً": [
+                "العفو! سعيد بمساعدتك",
+                "لا شكر على واجب!",
+                "تحت أمرك دائماً",
+                "الشكر لله! أي وقت"
+            ],
+            "شكرا لك": [
+                "العفو! دائماً في الخدمة",
+                "لا شكر على واجب، أنا هنا لأجلك",
+                "يسعدني مساعدتك"
+            ],
+            "مشكور": [
+                "الله يسلمك! أي وقت",
+                "تسلم! تحت أمرك",
+                "الله يبارك فيك"
+            ],
+            "يعطيك العافية": [
+                "الله يعافيك! تحت أمرك",
+                "الله يعافيك ويحفظك",
+                "ويعطيك العافية! دائماً في الخدمة"
+            ],
+             "يعطيك العافيه": [
+                "الله يعافيك! تحت أمرك",
+                "الله يعافيك ويحفظك",
+                "ويعطيك العافية! دائماً في الخدمة"
+            ],
+
+            // كلمات وداع
+            "مع السلامة": [
+                "مع السلامة! سعدت بالحديث معك",
+                "في أمان الله! أراك قريباً",
+                "الله معك! إلى اللقاء"
+            ],
+             "مع السلامه": [
+                "مع السلامة! سعدت بالحديث معك",
+                "في أمان الله! أراك قريباً",
+                "الله معك! إلى اللقاء"
+            ],
+            "باي": [
+                "باي! أراك قريباً",
+                "باي باي! سعدت بحديثك",
+                "وداعاً! في أمان الله"
+            ],
+            "الى اللقاء": [
+                "إلى اللقاء! في أمان الله",
+                "إلى اللقاء! سعدت بالحديث معك",
+                "وداعاً! أراك لاحقاً"
+            ],
+            "إلى اللقاء": [
+                "إلى اللقاء! في أمان الله",
+                "إلى اللقاء! سعدت بالحديث معك",
+                "وداعاً! أراك لاحقاً"
+            ],
+
+              // من هو صانعك
+               "من صانعك": [
+                "انا مصنوع من AdamZ",
+                "انا مطور من AdamZ",
+                "صانعي هو AdamZ"
+            ],
+              "مين المطور": [
+                "انا مصنوع من AdamZ",
+                "انا مطور من AdamZ",
+                "صانعي هو AdamZ"
+            ],
+              "مين الي صنعك": [
+                "انا مصنوع من AdamZ",
+                "انا مطور من AdamZ",
+                "صانعي هو AdamZ"
+            ],
+              "مين الى صنعك": [
+                "انا مصنوع من AdamZ",
+                "انا مطور من AdamZ",
+                "صانعي هو AdamZ"
+            ],
+              "المطور": [
+                "انا مصنوع من AdamZ",
+                "انا مطور من AdamZ",
+                "صانعي هو AdamZ"
+            ],
+
+            // الاخبار
+              "الاخبار": [
+                "اخر الاخبار: لا شيء حتى الان",
+            ],
+             "اخر الاخبار": [
+                "اخر الاخبار: لا شيء حتى الان",
+            ],
+
+            // ردود للزح
+              "دز في الكويه": [
+                "صح صح لا بقي دز فيكي انتي",
+                "الكويه زعل",
+                "والله منا رادت"
+            ],
+
+
+
+
+            // غير لايق
+              "دز فيك": [
+                "غير مسموح بهاذه الانواع من الكلمات",
+                "دز فيكي",
+                "دز في الكويه"
+            ],
+              "انت غبي": [
+                "اسف اذا كنت تواجة مشاكل معينة يمكنك التواصل مع المطور",
+                "اسف لكني لست خارق انا نموزج بسيط اولي مش شات جي بي تي",
+                "لو انا مش عجبك روح لشات جي بي تي"
+            ],
+
+            // تعبيرات
+              "😂": [
+                "يبدو انك تمرح 😂",
+                "جيد انت سعيد 😄",
+                "الضحك هو افضل شيء 😂"
+            ],
+              "😭": [
+                "لماذا تبكي؟ لا تبكي",
+                "لماذا البكاء؟",
+                "لا تبكي لما؟"
+            ],
+              "❤️": [
+                "احلى قلب ❤️",
+                "رمضان قرب ومحتاج قلب ❤️",
+                "❤️"
+            ],
+              "؟": [
+                "ماذا هناك؟",
+            ],
+              "؟؟": [
+                "ماذا هناك؟",
+            ],
+              "؟؟؟": [
+                "ماذا هناك؟",
+            ],
+
+            
+            // ردود أخرى
+            "نعم": [
+                "تمام! كيف يمكنني مساعدتك؟",
+                "حسناً! تفضل",
+                "ممتاز! ما الذي تحتاجه؟"
+            ],
+            "لا": [
+                "حسناً، إذا احتجت شيء أنا هنا",
+                "لا مشكلة! أنا في الخدمة",
+                "تمام! إذا غيرت رأيك أنا هنا"
+            ],
+            "حسنا": [
+                "تمام! تفضل",
+                "ممتاز! كيف أساعدك؟",
+                "جيد! ما التالي؟"
+            ],
+            "حسناً": [
+                "تمام! تفضل",
+                "ممتاز! كيف أساعدك؟",
+                "جيد! ما التالي؟"
+            ],
+            "تمام": [
+                "ممتاز! في خدمتك",
+                "رائع! كيف أقدر أساعدك؟",
+                "جميل! تفضل"
+            ],
+            "جيد": [
+                "رائع! هل تحتاج شيء آخر؟",
+                "ممتاز! أنا في الخدمة",
+                "سعيد بذلك! كيف أساعدك؟"
+            ],
+            "ممتاز": [
+                "سعيد أن كل شيء على ما يرام!",
+                "رائع! أي شيء آخر؟",
+                "الحمد لله! هل من شيء آخر؟"
+            ]
+
+            // من هو صانعك
+            
+        };
+
+        // رسالة افتراضية عند عدم التعرف على المدخل
+        const defaultResponse = "آسف، لم أفهم ذلك. هل يمكنك إعادة الصياغة؟";
+
+        // ===== نهاية قسم المدخلات والردود =====
+
+        const chatBox = document.getElementById('chatBox');
+        const userInput = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendBtn');
+
+        function addMessage(text, isUser) {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `message ${isUser ? 'user' : 'ai'}`;
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            contentDiv.textContent = text;
+            
+            msgDiv.appendChild(contentDiv);
+            chatBox.appendChild(msgDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function showTyping() {
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message ai';
+            typingDiv.innerHTML = '<div class="typing" style="display: block;"><span></span><span></span><span></span></div>';
+            chatBox.appendChild(typingDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+            return typingDiv;
+        }
+
+        function getAIResponse(userMessage) {
+            // تحويل النص لحروف صغيرة وإزالة المسافات الزائدة
+            const normalizedMessage = userMessage.toLowerCase().trim();
+            
+            // البحث عن رد مطابق
+            if (aiResponses[normalizedMessage]) {
+                const response = aiResponses[normalizedMessage];
+                
+                // إذا كان الرد عبارة عن مصفوفة، اختر رد عشوائي
+                if (Array.isArray(response)) {
+                    const randomIndex = Math.floor(Math.random() * response.length);
+                    return response[randomIndex];
+                }
+                
+                // إذا كان الرد نص واحد فقط
+                return response;
+            }
+            
+            // إذا لم يوجد رد مطابق، إرجاع الرسالة الافتراضية
+            return defaultResponse;
+        }
+
+        function sendMessage() {
+            const text = userInput.value.trim();
+            if (text === '') return;
+
+            addMessage(text, true);
+            userInput.value = '';
+
+            const typingIndicator = showTyping();
+
+            setTimeout(() => {
+                typingIndicator.remove();
+                const response = getAIResponse(text);
+                addMessage(response, false);
+            }, 1000);
+        }
+
+        sendBtn.addEventListener('click', sendMessage);
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        // Navigation between pages
+        function showPage(pageName) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Remove active class from all nav buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected page
+            if (pageName === 'home') {
+                document.getElementById('homePage').classList.add('active');
+                document.querySelector('.nav-btn:first-child').classList.add('active');
+            } else if (pageName === 'upgrade') {
+                document.getElementById('upgradePage').classList.add('active');
+                document.querySelector('.nav-btn:last-child').classList.add('active');
+            }
+        }
+
+        // Clear chat function
+        function clearChat() {
+            // Clear all messages
+            chatBox.innerHTML = '';
+            
+            // Add initial welcome message
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'message ai';
+            msgDiv.innerHTML = '<div class="message-content">مرحباً! كيف يمكنني مساعدتك اليوم؟</div>';
+            chatBox.appendChild(msgDiv);
+            
+            // Clear input field
+            userInput.value = '';
+        }
+    </script>
+</body>
+</html>
